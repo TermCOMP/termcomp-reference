@@ -5,13 +5,14 @@
 
 This chapter describes the syntax and semantics for first-order \emph{Term Rewrite Systems} (TRSs)~\cite{baader1998TermRewriting,terese2003TermRewritingSystems}.
 TRSs are the basic formalism behind several categories of the Termination Competition~\cite{giesl2019TerminationComplexityCompetition}.
-In\comment{FF We also have categories for parallel rewriting...} particular, the categories \emph{TRS Standard}, \emph{TRS Innermost}, \emph{TRS Outermost}, \emph{TRS Relative}, 
+In particular, the categories \emph{TRS Standard}, \emph{TRS Innermost}, \emph{TRS Outermost}, \emph{TRS Relative}, 
 \emph{TRS Derivational Complexity}, \emph{TRS Innermost Derivational Complexity}, \emph{TRS Runtime Complexity}, 
 and \emph{TRS Innermost Runtime Complexity} all use the same underlying notion of first-order rewriting 
 and differ only in the allowed rewrite strategy, in the class of start terms that is considered, or in allowing weak rules that can be used arbitrarily.
 
 
 \section{Syntax}
+\label{section:TRS-syntax}
 
 Term rewrite systems have the following syntax.
 
@@ -26,9 +27,7 @@ Term rewrite systems have the following syntax.
 \end{grammar}
 
 \bigskip
-Additionally, we have NAT $\in \mathbb{N}$ and IDENTIFIER are intended to be valid SMT-LIB symbols.
-In particular, quoted and unquoted identifiers must not be mixed, and reserved words such as 
-\texttt{fun}, \texttt{rule}, and \texttt{format} must not be used as identifiers.\footnote{FF The definition of valid identifiers should be in \Cref{chap:intro}.}
+Here, NAT and IDENTIFIER are defined as in \Cref{sec:general-syntax}.
 Function symbols are declared by \texttt{(fun f n)}, where \texttt{n} is the arity of \texttt{f}.
 Identifiers that are not declared as function symbols are variables.
 The optional cost annotation is part of the general TRS format, 
@@ -55,9 +54,8 @@ Terms and rules must additionally satisfy the following well-formedness conditio
 \item Function symbols are always used with their declared arity.
 \end{enumerate}
 
-In the categories \emph{TRS Standard}, \emph{TRS Innermost}, \emph{TRS Outermost}, \emph{TRS Derivational Complexity}, 
-\emph{TRS Innermost Derivational Complexity}, \emph{TRS Runtime Complexity}, and \emph{TRS Innermost Runtime Complexity}, rule costs are disallowed.
-The category \emph{TRS Relative} uses the same base syntax, but the cost annotations distinguish strict rules from weak rules.
+In the categories \emph{TRS Standard}, \emph{TRS Innermost}, and \emph{TRS Outermost}, rule costs are disallowed.
+The categories \emph{TRS Derivational Complexity}, \emph{TRS Innermost Derivational Complexity}, \emph{TRS Runtime Complexity}, and \emph{TRS Innermost Runtime Complexity}, and \emph{TRS Relative} use the same base syntax, but the cost annotations distinguish strict rules from weak rules.
 Here, ``:cost $0$'' must be used for weak rules and no ``:cost'' declaration must be used for strict rules.
 
 \section{Semantics}\label{section:TRS-semantics}
@@ -189,6 +187,7 @@ For example, $|\mathsf{plus}(\mathsf{s}(\mathsf{z}),\mathsf{s}(\mathsf{z}))|
 = 1 + |\mathsf{s}(\mathsf{z})| + |\mathsf{s}(\mathsf{z})| = 1 + 2 + 2 = 5$.
 
 \subsection{Derivational Complexity}
+\label{sec:dc}
 
 The \emph{derivational complexity} of a rewrite relation $\to$ is the function
 \[
@@ -207,6 +206,7 @@ For $\Rules_{\mathsf{plus}}$, the same family $\mathsf{plus}(\mathsf{s}^n(\maths
 also witnesses linear innermost derivational complexity, because this rewrite sequence is already innermost.
 
 \subsection{Runtime Complexity}
+\label{sec:rc}
 
 In contrast, runtime complexity restricts the start terms to \emph{basic terms}.
 To this end, we decompose the signature as $\F = \mathcal{C} \uplus \mathcal{D}$, 
@@ -445,12 +445,13 @@ The rationale behind this decision is that \texttt{INF} is equal to non-terminat
 and \texttt{FINITE} is equal to termination for finite TRSs.
 Hence, these results are already covered by the termination categories.
 
-\begin{formalproblem}
+\begin{formalcpxproblem}
   {TRS Derivational Complexity}
   {TRS $\Rules$}
+  {\emph{Derivational complexity}, as defined in \Cref{sec:dc}}
   {What is the asymptotic derivational complexity of $\Rules$?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
-\end{formalproblem}
+\end{formalcpxproblem}
 
 \begin{motivation}
 Not only termination, but runtime is of equal importance for efficient and reliable software.
@@ -484,12 +485,13 @@ Hence, the best output would be \texttt{WORST\_CASE(Omega(n\^{}2),O(n\^{}2))}.
 
 \subsection{TRS Innermost Derivational Complexity}
 
-\begin{formalproblem}
+\begin{formalcpxproblem}
   {TRS Innermost Derivational Complexity}
   {TRS $\Rules$}
+  {\emph{Innermost derivational complexity}, as defined in \Cref{sec:dc}}
   {What is the asymptotic innermost derivational complexity of $\Rules$?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
-\end{formalproblem}
+\end{formalcpxproblem}
 
 \begin{motivation}
 This category measures the asymptotic complexity of a TRS 
@@ -519,12 +521,13 @@ and the best output would be \texttt{WORST\_CASE(Omega(n\^{}2),O(n\^{}2))}.
 
 \subsection{TRS Runtime Complexity}
 
-\begin{formalproblem}
+\begin{formalcpxproblem}
   {TRS Runtime Complexity}
   {TRS $\Rules$}
+  {\emph{Runtime complexity}, as defined in \Cref{sec:rc}}
   {What is the asymptotic runtime complexity of $\Rules$?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
-\end{formalproblem}
+\end{formalcpxproblem}
 
 \begin{motivation}
 Runtime complexity focuses on terms that represent 
@@ -558,12 +561,13 @@ $\mathsf{double}(\mathsf{double}(\mathsf{s}^n(\mathsf{z})))$ are not basic and a
 
 \subsection{TRS Innermost Runtime Complexity}
 
-\begin{formalproblem}
+\begin{formalcpxproblem}
   {TRS Innermost Runtime Complexity}
   {TRS $\Rules$}
+  {\emph{Innermost runtime complexity}, as defined in \Cref{sec:rc}}
   {What is the asymptotic innermost runtime complexity of $\Rules$?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
-\end{formalproblem}
+\end{formalcpxproblem}
 
 \begin{motivation}
 This category combines the restriction to basic start terms (algorithms applied on data)

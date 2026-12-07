@@ -30,9 +30,7 @@ Probabilistic term rewrite systems have the following syntax.
 \end{grammar}
 
 \bigskip
-Additionally, we have NAT $\in \mathbb{N}$, POSNAT $\in \mathbb{N} \setminus \{0\}$, and IDENTIFIER are intended to be valid SMT-LIB symbols.
-As in the TRS format, quoted and unquoted identifiers should not be mixed, and reserved words such as
-\texttt{fun}, \texttt{prule}, and \texttt{format} must not be used as identifiers.
+Here, NAT, POSNAT, and IDENTIFIER are defined as in \Cref{sec:general-syntax}.
 Function symbols are declared by \texttt{(fun f n)}, where \texttt{n} is the arity of \texttt{f}.
 Identifiers that are not declared as function symbols are variables.
 
