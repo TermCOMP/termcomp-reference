@@ -27,7 +27,7 @@ A Conditional Term Rewriting System (CTRS) ${\cal R}$ is a pair $({\cal F},R)$, 
 
 \section{Syntax}
 
-Conditional Term Rewriting Systems have the following syntax.\comment{FF Do we really want costs here?}
+Conditional Term Rewriting Systems have the following syntax.
 
 \begin{grammar}{CTRS Syntax}
   \begin{tabular}{lll}
@@ -35,8 +35,7 @@ Conditional Term Rewriting Systems have the following syntax.\comment{FF Do we r
   cond-type & ::= & \texttt{oriented} $|$ \texttt{join} $|$ \texttt{semi-equational} \\
   fun & ::= & \texttt{(fun} IDENTIFIER NAT\texttt{)} \\
   term & ::= & IDENTIFIER $|$ \texttt{(}IDENTIFIER term+\texttt{)} \\
-  cost & ::= & \texttt{:cost} NAT \\
-  rule & ::= & \texttt{(rule} term term cond* cost?\texttt{)}\\
+  rule & ::= & \texttt{(rule} term term cond*\texttt{)}\\
   cond & ::= & \texttt{(=} term term\texttt{)}
   \end{tabular}
 \end{grammar}

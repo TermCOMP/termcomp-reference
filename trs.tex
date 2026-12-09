@@ -30,8 +30,9 @@ Term rewrite systems have the following syntax.
 Here, NAT and IDENTIFIER are defined as in \Cref{sec:general-syntax}.
 Function symbols are declared by \texttt{(fun f n)}, where \texttt{n} is the arity of \texttt{f}.
 Identifiers that are not declared as function symbols are variables.
-The optional cost annotation is part of the general TRS format, 
-but it is currently only relevant for relative rewriting.
+The optional cost annotation is part of the general TRS format,
+but it is currently only used to mark the \emph{weak} rules of relative rewriting by ``\texttt{:cost 0}''
+(see \Cref{sec:relative}).
 
 \begin{example}
 The TRS $\mathcal{R} = \{\mathsf{f}(x) \to \mathsf{a}\}$ has the following input syntax:
@@ -142,6 +143,7 @@ For example, $\Rules_{\mathsf{plus}}$ is both innermost terminating and outermos
 since every innermost or outermost use of the recursive rule still decreases the first argument of $\mathsf{plus}$.
 
 \subsection{Relative Rewriting}
+\label{sec:relative}
 
 For two TRSs $\Rules$ and $\mathcal{S}$ over the same signature, 
 the \emph{relative rewrite relation} $\to_{\Rules/\mathcal{S}}$ is defined by
@@ -160,8 +162,10 @@ because we first take the strict step to $\mathsf{s}(\mathsf{plus}(\mathsf{z},\m
 and then reduce the weak redex inside. 
 Moreover, $\Rules/\mathcal{S}$ is relatively terminating because each strict step decreases the first argument of $\mathsf{plus}$.
 
-In the competition format, relative rewriting can be represented by rule costs, 
-where strict rules of $\mathcal{R}$ have cost $1$ and weak rules of $\mathcal{S}$ have cost $0$.
+In the competition format, relative rewriting is represented by rule costs:
+the weak rules of $\mathcal{S}$ are annotated with ``\texttt{:cost 0}'',
+whereas the strict rules of $\mathcal{R}$ have no cost annotation.
+So every step with a strict rule has cost $1$ and every step with a weak rule has cost $0$.
 
 \section{Complexity Measures}
 
@@ -223,17 +227,48 @@ The term $\mathsf{plus}(\mathsf{plus}(\mathsf{z},\mathsf{z}))$ is also not basic
 
 The \emph{runtime complexity} of a rewrite relation $\to$ w.r.t.\ $\Rules$ is the function
 \[
-  \mathit{rc}_{\to,\Rules}(n) = \sup\{ \mathit{dh}_{\to_\Rules}(t) \mid t \in \mathcal{T}_{\mathit{B}}^{\mathcal{R}},\ |t| \leq n \}.
+  \mathit{rc}_{\to,\Rules}(n) = \sup\{ \mathit{dh}_{\to}(t) \mid t \in \mathcal{T}_{\mathit{B}}^{\mathcal{R}},\ |t| \leq n \}.
 \]
 If $\Rules$ is clear from the context, we simply write $\mathit{rc}_{\to}(n) = \mathit{rc}_{\to,\Rules}(n)$.
 Thus, runtime complexity measures the maximal length of a rewrite sequence starting with a basic term of size at most $n$.
 For example, starting from the basic term $\mathsf{plus}(\mathsf{s}^n(\mathsf{z}),\mathsf{s}^m(\mathsf{z}))$, 
 every rewrite sequence has exactly $n+1$ steps, so $\mathit{rc}_{\to_{\Rules_{\mathsf{plus}}}}$ is linear.
 For the TRS $\Rules$, its full runtime complexity is $\mathit{rc}_{\to_\Rules}$, 
-and its \emph{innermost runtime complexity} $\mathit{rc}_{\ito_{\Rules_{\mathsf{plus}}}}$ 
+and its \emph{innermost runtime complexity} $\mathit{rc}_{\ito_\Rules}$
 is defined analogously using $\ito_\Rules$ instead of $\to_\Rules$.
-For $\Rules_{\mathsf{plus}}$, the innermost runtime complexity is the same, 
+For $\Rules_{\mathsf{plus}}$, the innermost runtime complexity is the same,
 since every basic term has a unique innermost rewrite sequence of length determined by the first argument.
+
+\subsection{Complexity of Relative Rewriting}
+\label{sec:relative-cpx}
+
+In all complexity categories, the input may contain weak rules,
+i.e., it may be a relative TRS $\Rules/\mathcal{S}$ as in \Cref{sec:relative}.
+Then both the strict rules of $\Rules$ and the weak rules of $\mathcal{S}$ can be used for rewriting,
+but only the steps with strict rules are counted~\cite{avanzini2016CombinationFrameworkComplexity,naaf2017ComplexityAnalysisTerm}.
+So for full rewriting, the derivation height of a term $t$ is $\mathit{dh}_{\to_{\Rules/\mathcal{S}}}(t)$,
+i.e., the supremum of the numbers of $\Rules$-steps in the $\to_{\Rules \cup \mathcal{S}}$-rewrite sequences starting with $t$.
+In particular, this derivation height can be finite even if $\mathcal{S}$ is not terminating.
+
+For innermost rewriting, the rewrite strategy refers to all rules, no matter whether they are strict or weak.
+We write $s \ito_{\Rules/\mathcal{S}} t$ if there is a rewrite sequence
+$s \to_{\mathcal{S}}^* s' \to_{\Rules} t' \to_{\mathcal{S}}^* t$ where every step is innermost w.r.t.\ $\Rules \cup \mathcal{S}$,
+i.e., where all proper subterms of the respective redex are in normal form w.r.t.\ $\Rules \cup \mathcal{S}$.
+
+The \emph{derivational complexity} of $\Rules/\mathcal{S}$ is $\mathit{dc}_{\to_{\Rules/\mathcal{S}}}$
+and its \emph{innermost derivational complexity} is $\mathit{dc}_{\ito_{\Rules/\mathcal{S}}}$.
+For runtime complexity, the weak rules are also taken into account to determine the start terms:
+a function symbol is \emph{defined} if it occurs at the root of the left-hand side of some rule in $\Rules \cup \mathcal{S}$,
+and all other function symbols are constructors.
+So the start terms are the basic terms $\mathcal{T}_{\mathit{B}}^{\Rules \cup \mathcal{S}}$ w.r.t.\ $\Rules \cup \mathcal{S}$,
+and the \emph{runtime complexity} of $\Rules/\mathcal{S}$ is $\mathit{rc}_{\to_{\Rules/\mathcal{S}},\,\Rules \cup \mathcal{S}}$, i.e.,
+\[
+  \mathit{rc}_{\to_{\Rules/\mathcal{S}},\,\Rules \cup \mathcal{S}}(n)
+  = \sup\{ \mathit{dh}_{\to_{\Rules/\mathcal{S}}}(t) \mid t \in \mathcal{T}_{\mathit{B}}^{\Rules \cup \mathcal{S}},\ |t| \leq n \}.
+\]
+The \emph{innermost runtime complexity} $\mathit{rc}_{\ito_{\Rules/\mathcal{S}},\,\Rules \cup \mathcal{S}}$ of $\Rules/\mathcal{S}$
+is defined analogously using $\ito_{\Rules/\mathcal{S}}$ instead of $\to_{\Rules/\mathcal{S}}$.
+If $\mathcal{S} = \emptyset$, then all of these notions coincide with the corresponding ones from \Cref{sec:dc,sec:rc}.
 
 \section{Competition Categories}
 
@@ -314,7 +349,7 @@ and weak part $\mathcal{S} = \{\mathsf{plus}(\mathsf{z}, y) \to y\}$ has the fol
 \texttt{(fun plus 2)} \\
 \texttt{(fun s 1)} \\
 \texttt{(fun z 0)} \\
-\texttt{(rule (plus (s x) y) (plus x (s y)) :cost 1)} \\
+\texttt{(rule (plus (s x) y) (plus x (s y)))} \\
 \texttt{(rule (plus z y) y :cost 0)}
 \end{tabular}
 \end{center}
@@ -329,7 +364,7 @@ $\mathcal{S} = \{\mathsf{plus}(\mathsf{z}, y) \to \mathsf{plus}(\mathsf{s}(\math
 \texttt{(fun plus 2)} \\
 \texttt{(fun s 1)} \\
 \texttt{(fun z 0)} \\
-\texttt{(rule (plus (s x) y) (plus x (s y)) :cost 1)} \\
+\texttt{(rule (plus (s x) y) (plus x (s y)))} \\
 \texttt{(rule (plus z y) (plus (s z) y) :cost 0)}
 \end{tabular}
 \end{center}
@@ -444,12 +479,14 @@ Here, we use the standard complexity results as discussed in \hyperref[scoring_c
 The rationale behind this decision is that \texttt{INF} is equal to non-termination
 and \texttt{FINITE} is equal to termination for finite TRSs.
 Hence, these results are already covered by the termination categories.
+In all four complexity categories, the input may contain weak rules~\cite{avanzini2016CombinationFrameworkComplexity,naaf2017ComplexityAnalysisTerm}.
+Then the complexity of the corresponding relative TRS $\Rules/\mathcal{S}$ is analyzed as defined in \Cref{sec:relative-cpx}, see \Cref{ex:relative-cpx}.
 
 \begin{formalcpxproblem}
   {TRS Derivational Complexity}
-  {TRS $\Rules$}
-  {\emph{Derivational complexity}, as defined in \Cref{sec:dc}}
-  {What is the asymptotic derivational complexity of $\Rules$?}
+  {TRS $\Rules$ or relative TRS $\Rules/\mathcal{S}$}
+  {\emph{Derivational complexity}, as defined in \Cref{sec:dc} (and in \Cref{sec:relative-cpx} for relative TRSs)}
+  {What is the asymptotic derivational complexity of $\Rules$ or $\Rules/\mathcal{S}$, respectively?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
 \end{formalcpxproblem}
 
@@ -487,9 +524,9 @@ Hence, the best output would be \texttt{WORST\_CASE(Omega(n\^{}2),O(n\^{}2))}.
 
 \begin{formalcpxproblem}
   {TRS Innermost Derivational Complexity}
-  {TRS $\Rules$}
-  {\emph{Innermost derivational complexity}, as defined in \Cref{sec:dc}}
-  {What is the asymptotic innermost derivational complexity of $\Rules$?}
+  {TRS $\Rules$ or relative TRS $\Rules/\mathcal{S}$}
+  {\emph{Innermost derivational complexity}, as defined in \Cref{sec:dc} (and in \Cref{sec:relative-cpx} for relative TRSs)}
+  {What is the asymptotic innermost derivational complexity of $\Rules$ or $\Rules/\mathcal{S}$, respectively?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
 \end{formalcpxproblem}
 
@@ -523,9 +560,9 @@ and the best output would be \texttt{WORST\_CASE(Omega(n\^{}2),O(n\^{}2))}.
 
 \begin{formalcpxproblem}
   {TRS Runtime Complexity}
-  {TRS $\Rules$}
-  {\emph{Runtime complexity}, as defined in \Cref{sec:rc}}
-  {What is the asymptotic runtime complexity of $\Rules$?}
+  {TRS $\Rules$ or relative TRS $\Rules/\mathcal{S}$}
+  {\emph{Runtime complexity}, as defined in \Cref{sec:rc} (and in \Cref{sec:relative-cpx} for relative TRSs)}
+  {What is the asymptotic runtime complexity of $\Rules$ or $\Rules/\mathcal{S}$, respectively?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
 \end{formalcpxproblem}
 
@@ -563,9 +600,9 @@ $\mathsf{double}(\mathsf{double}(\mathsf{s}^n(\mathsf{z})))$ are not basic and a
 
 \begin{formalcpxproblem}
   {TRS Innermost Runtime Complexity}
-  {TRS $\Rules$}
-  {\emph{Innermost runtime complexity}, as defined in \Cref{sec:rc}}
-  {What is the asymptotic innermost runtime complexity of $\Rules$?}
+  {TRS $\Rules$ or relative TRS $\Rules/\mathcal{S}$}
+  {\emph{Innermost runtime complexity}, as defined in \Cref{sec:rc} (and in \Cref{sec:relative-cpx} for relative TRSs)}
+  {What is the asymptotic innermost runtime complexity of $\Rules$ or $\Rules/\mathcal{S}$, respectively?}
   {See \hyperref[scoring_complexity]{Complexity Scoring}, but without \texttt{INF} as possible lower bound and \texttt{FINITE} as possible upper bound.}
 \end{formalcpxproblem}
 

@@ -27,15 +27,14 @@ $\hookrightarrow_{{\cal R},\mu}$ is, i.e., no term initiates an infinite sequenc
 
 \section{Syntax}
 
-Context-Sensitive Term Rewriting Systems have the following syntax.\comment{FF Do we really want costs here?}
+Context-Sensitive Term Rewriting Systems have the following syntax.
 
 \begin{grammar}{CS-TRS Syntax}
   \begin{tabular}{lll}
   trs & ::= & \texttt{(format CSTRS)} fun* rule* \\
   fun & ::= & \texttt{(fun} IDENTIFIER NAT rmap?\texttt{)}\\
   term & ::= & IDENTIFIER $|$ \texttt{(}IDENTIFIER term+\texttt{)} \\
-  cost & ::= & \texttt{:cost} NAT \\
-  rule & ::= & \texttt{(rule} term term cost?\texttt{)} \\
+  rule & ::= & \texttt{(rule} term term\texttt{)} \\
   rmap & ::= & \texttt{:replacement-map (}NAT*\texttt{)}
   \end{tabular}
 \end{grammar}

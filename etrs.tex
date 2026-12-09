@@ -11,15 +11,14 @@ $R$ is a set of (unconditional) rewrite rules~\cite{jouannaud1983ConfluentCohere
 
 \section{Syntax}
 
-Equational Term Rewriting Systems have the following syntax.\comment{FF Do we really want costs here?}
+Equational Term Rewriting Systems have the following syntax.
 
 \begin{grammar}{ETRS Syntax}
   \begin{tabular}{lll}
   trs & ::= & \texttt{(format ETRS)} fun* rule* \\
   fun & ::= & \texttt{(fun} IDENTIFIER NAT theory?\texttt{)} \\
   term & ::= & IDENTIFIER $|$ \texttt{(}IDENTIFIER term+\texttt{)} \\
-  cost & ::= & \texttt{:cost} NAT \\
-  rule & ::= & \texttt{(rule} term term cost?\texttt{)} \\
+  rule & ::= & \texttt{(rule} term term\texttt{)} \\
   theory & ::= & \texttt{:theory} [\texttt{A} $\mid$ \texttt{C} $\mid$ \texttt{AC}]
   \end{tabular}
 \end{grammar}
