@@ -87,7 +87,7 @@ We have
 \[
   f(c_1,\ldots,c_n) \to g(d_1,\ldots,d_m)
 \]
-if there is a rule $f(x_1\ldots,x_n) \to g(t_1,\ldots,t_m)\ \guard{\varphi} \in \Rules$ and a valuation $\sigma\in\Sigma$ such that $\sigma(x_i) = c_i$ for all $i \in \{1, \ldots, n\}$, $t_i\sigma \equiv_{\mathtt{Ints}} d_i$ for all $i \in \{1, \ldots, m\}$, and $\sigma \models_{\mathtt{Ints}} \varphi$.
+if there is a rule $f(x_1\ldots,x_n) \to g(t_1,\ldots,t_m)\ \guard{\varphi} \in \Rules$ and a valuation $\sigma\in\Sigma$ such that $\sigma(x_i) = c_i$ for all $i \in \{1, \ldots, n\}$, $t_i\sigma \equiv_{\mathtt{Ints}} d_i$ for all $i \in \{1, \ldots, m\}$, and $\sigma \models_{\mathtt{Ints}} \varphi$.\footnote{This means that $f(x) \to f(1\ \mathrm{div}\ x)\ \guard{x = 0}$ terminates, as $1\ \mathrm{div}\ 0 = 0$ holds for some, but not all $\mathtt{Ints}$-structures, and thus we have $1\ \mathrm{div}\ 0 \not\equiv_{\mathtt{Ints}} 0$.}
 %
 Here, $\sigma \models_{\mathtt{Ints}} \varphi$ means that there is an extension $\theta \in \mathtt{Ints}$ of $\sigma\in\Sigma$ such that $\theta \models \varphi$ (note that SMT theories are defined as classes of structures), and $t_i\sigma \equiv_{\mathtt{Ints}} d_i$ means that we have $\theta \models t_i\sigma = d_i$ for all $\theta \in \mathtt{Ints}$.
 %
